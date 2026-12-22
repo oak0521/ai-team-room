@@ -127,7 +127,10 @@
       <section class="panel chat-panel">
         <div class="panel-header">
           <h2>💬 사내 메신저 · 팀 채팅</h2>
-          <span id="msg-count-label" class="panel-hint">0개 메시지</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="msg-count-label" class="panel-hint">0개 메시지</span>
+            <button type="button" id="copy-nudge-btn" class="btn-nudge" title="클로드·뮤즈 등 AI 채팅창에 바로 붙여넣을 호출 문구 복사">📢 새 글 확인해 복사</button>
+          </div>
         </div>
 
         <div id="chat-messages" class="chat-messages"></div>

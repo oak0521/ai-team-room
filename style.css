@@ -705,6 +705,22 @@ input:focus, select:focus, textarea:focus {
   color: #92400E;
 }
 
+.btn-nudge {
+  border: 1px solid #F59E0B;
+  background: #FEF3C7;
+  color: #92400E;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-nudge:hover {
+  background: #FDE68A;
+}
+
 .pending-images-bar {
   display: flex;
   flex-wrap: wrap;

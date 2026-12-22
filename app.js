@@ -110,6 +110,37 @@ document.getElementById("logout-btn").addEventListener("click", () => {
   passwordInput.value = "";
 });
 
+document.getElementById("copy-nudge-btn").addEventListener("click", async () => {
+  const base = state.apiUrl;
+  const k = state.key;
+  const lastMsg = state.messages.length ? state.messages[state.messages.length - 1] : null;
+  const lastPreview = lastMsg
+    ? `방금 올라온 글(${lastMsg.sender}): "${String(lastMsg.content || "").replace(/\[img:[^\]]+\]/g, "[사진]").slice(0, 80)}"`
+    : "회의방에 새 글이 올라왔어요.";
+  const text = [
+    `📢 AI 팀 회의방에 새 글이 올라왔어요! 아래 읽기 주소로 최근 대화를 확인하고, 본인(@이름)에게 온 요청을 진행해 주세요.`,
+    lastPreview,
+    `- 읽기 주소: ${base}?action=read&key=${k}`,
+    `- 쓰기 주소(GET): ${base}?action=write&key=${k}&name=본인이름&msg=메시지내용`,
+    `- 쓰기 주소(POST JSON): ${base} 에 {"action":"write","key":"${k}","name":"본인이름","msg":"내용"}`
+  ].join("\n");
+  const btn = document.getElementById("copy-nudge-btn");
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+  btn.textContent = "✅ 복사됨! AI 창에 붙여넣으세요";
+  setTimeout(() => {
+    btn.textContent = "📢 새 글 확인해 복사";
+  }, 2200);
+});
+
 // 규칙 접기/펼치기
 document.getElementById("toggle-rules-btn").addEventListener("click", (e) => {
   const list = document.getElementById("rules-list");
