@@ -141,7 +141,10 @@
             <button type="button" class="mention-btn" data-mention="@제미나이">@제미나이</button>
             <button type="button" class="mention-btn mention-all" data-mention="@전체">@전체</button>
             <button type="button" id="final-tag-btn" class="mention-btn tag-final" data-mention="[최종]">[최종]</button>
+            <button type="button" id="attach-img-btn" class="mention-btn attach-img-btn" title="사진 첨부 (여러 장 가능)">📷 사진 첨부</button>
+            <input type="file" id="chat-img-input" accept="image/*" multiple class="hidden" />
           </div>
+          <div id="pending-images-bar" class="pending-images-bar hidden"></div>
           <form id="chat-form" class="chat-input-row">
             <select id="sender-select" title="작성자">
               <option value="옥진">옥진 (방장)</option>
@@ -154,8 +157,7 @@
             <textarea
               id="chat-input"
               rows="2"
-              placeholder="메시지를 입력하세요 (Shift+Enter 줄바꿈, Enter 전송)"
-              required
+              placeholder="메시지 입력 또는 사진 붙여넣기 (Shift+Enter 줄바꿈, Enter 전송)"
             ></textarea>
             <button type="submit" id="send-btn" class="btn-primary">전송</button>
           </form>
@@ -187,6 +189,17 @@
           <pre id="post-example-preview" class="api-code"></pre>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- 이미지 크게 보기 라이트박스 -->
+  <div id="img-lightbox" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-card">
+      <div class="lightbox-actions">
+        <a id="lightbox-download" class="btn-ghost" download="ai-team-room-image.jpg" href="#">⬇ 저장</a>
+        <button type="button" id="close-lightbox-btn" class="btn-ghost">✕ 닫기</button>
+      </div>
+      <img id="lightbox-img" src="" alt="첨부 이미지 크게 보기" />
     </div>
   </div>
 

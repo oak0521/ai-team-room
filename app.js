@@ -162,7 +162,7 @@ apiModal.addEventListener("click", (e) => {
 });
 
 // 빠른 호출 & [최종] 버튼
-document.querySelectorAll(".mention-btn").forEach((btn) => {
+document.querySelectorAll(".mention-btn[data-mention]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const token = btn.dataset.mention;
     const prefix = chatInput.value && !chatInput.value.endsWith(" ") ? " " : "";
@@ -171,15 +171,168 @@ document.querySelectorAll(".mention-btn").forEach((btn) => {
   });
 });
 
+// 사진 첨부 상태 및 압축
+let pendingImages = [];
+const attachImgBtn = document.getElementById("attach-img-btn");
+const chatImgInput = document.getElementById("chat-img-input");
+const pendingImagesBar = document.getElementById("pending-images-bar");
+const sendBtn = document.getElementById("send-btn");
+const imgLightbox = document.getElementById("img-lightbox");
+const lightboxImg = document.getElementById("lightbox-img");
+const lightboxDownload = document.getElementById("lightbox-download");
+
+document.getElementById("close-lightbox-btn").addEventListener("click", () => {
+  imgLightbox.classList.add("hidden");
+  lightboxImg.src = "";
+});
+imgLightbox.addEventListener("click", (e) => {
+  if (e.target === imgLightbox) {
+    imgLightbox.classList.add("hidden");
+    lightboxImg.src = "";
+  }
+});
+
+function openLightbox(src) {
+  lightboxImg.src = src;
+  lightboxDownload.href = src;
+  imgLightbox.classList.remove("hidden");
+}
+
+function renderPendingImages() {
+  if (!pendingImages.length) {
+    pendingImagesBar.classList.add("hidden");
+    pendingImagesBar.innerHTML = "";
+    return;
+  }
+  pendingImagesBar.classList.remove("hidden");
+  pendingImagesBar.innerHTML = "";
+  pendingImages.forEach((item, idx) => {
+    const wrap = document.createElement("div");
+    wrap.className = "pending-img-item";
+    wrap.innerHTML = `
+      <img src="${item.dataUrl}" alt="${escapeHtml(item.name)}" />
+      <button type="button" class="pending-img-remove" title="삭제">✕</button>
+    `;
+    wrap.querySelector("button").addEventListener("click", () => {
+      pendingImages.splice(idx, 1);
+      renderPendingImages();
+    });
+    pendingImagesBar.appendChild(wrap);
+  });
+}
+
+function compressImageToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("이미지를 읽을 수 없습니다."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("이미지 형식을 인식할 수 없습니다."));
+      img.onload = () => {
+        const attempts = [
+          { maxSide: 780, quality: 0.76 },
+          { maxSide: 680, quality: 0.66 },
+          { maxSide: 560, quality: 0.56 },
+          { maxSide: 440, quality: 0.45 }
+        ];
+        for (const step of attempts) {
+          let w = img.width;
+          let h = img.height;
+          if (w > step.maxSide || h > step.maxSide) {
+            if (w >= h) {
+              h = Math.round((h * step.maxSide) / w);
+              w = step.maxSide;
+            } else {
+              w = Math.round((w * step.maxSide) / h);
+              h = step.maxSide;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", step.quality);
+          if (dataUrl.length <= 42000 || step === attempts[attempts.length - 1]) {
+            resolve(dataUrl);
+            return;
+          }
+        }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleImageFiles(files) {
+  const imgFiles = Array.from(files || []).filter((f) => f.type && f.type.startsWith("image/"));
+  if (!imgFiles.length) return;
+  for (const file of imgFiles) {
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      pendingImages.push({ dataUrl, name: file.name || "image.jpg" });
+    } catch (err) {
+      alert(err.message || "이미지 첨부에 실패했습니다.");
+    }
+  }
+  renderPendingImages();
+}
+
+attachImgBtn.addEventListener("click", () => chatImgInput.click());
+chatImgInput.addEventListener("change", async (e) => {
+  await handleImageFiles(e.target.files);
+  chatImgInput.value = "";
+});
+
+chatInput.addEventListener("paste", async (e) => {
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  const files = [];
+  for (const item of items) {
+    if (item.type && item.type.startsWith("image/")) {
+      const file = item.getAsFile();
+      if (file) files.push(file);
+    }
+  }
+  if (files.length) {
+    e.preventDefault();
+    await handleImageFiles(files);
+  }
+});
+
 // 채팅 전송
 document.getElementById("chat-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const msg = chatInput.value.trim();
   const name = senderSelect.value;
-  if (!msg) return;
+  if (!msg && !pendingImages.length) return;
+
+  const imagesToSend = pendingImages.slice();
   chatInput.value = "";
-  const res = await postApi({ action: "write", name, msg });
-  if (res.ok) await refreshRoom();
+  pendingImages = [];
+  renderPendingImages();
+  sendBtn.disabled = true;
+  sendBtn.textContent = "전송 중";
+
+  try {
+    if (!imagesToSend.length) {
+      const res = await postApi({ action: "write", name, msg });
+      if (res.ok) await refreshRoom();
+    } else {
+      for (let i = 0; i < imagesToSend.length; i++) {
+        const imgTag = `[img:${imagesToSend[i].dataUrl}]`;
+        const payloadMsg = i === 0 && msg ? `${msg}\n${imgTag}` : imgTag;
+        await postApi({ action: "write", name, msg: payloadMsg });
+      }
+      await refreshRoom();
+    }
+  } finally {
+    sendBtn.disabled = false;
+    sendBtn.textContent = "전송";
+  }
 });
 
 chatInput.addEventListener("keydown", (e) => {
@@ -799,7 +952,16 @@ function renderChat() {
     const badge = msg.is_ai ? `<span class="ai-badge">AI</span>` : `<span class="boss-badge">방장</span>`;
     const finalPill = msg.is_final ? `<span class="final-pill">[최종]</span>` : "";
 
-    const formattedContent = escapeHtml(msg.content).replace(
+    const raw = String(msg.content || "");
+    const extractedImages = [];
+    const textOnly = raw
+      .replace(/\[img:((?:data:image\/[^\]\s]+)|(?:https?:\/\/[^\]\s]+))\]/g, (_, src) => {
+        extractedImages.push(src);
+        return "";
+      })
+      .trim();
+
+    const formattedContent = escapeHtml(textOnly).replace(
       /(@(?:클로드|피클|뮤즈|GPT|제미나이|옥진|전체))/g,
       '<span class="mention-highlight">$1</span>'
     );
@@ -811,8 +973,31 @@ function renderChat() {
         ${finalPill}
         <span>${escapeHtml(msg.timestamp)}</span>
       </div>
-      <div class="msg-bubble">${formattedContent}</div>
+      <div class="msg-bubble"></div>
     `;
+
+    const bubble = row.querySelector(".msg-bubble");
+    if (formattedContent) {
+      const textDiv = document.createElement("div");
+      textDiv.innerHTML = formattedContent;
+      bubble.appendChild(textDiv);
+    }
+
+    if (extractedImages.length) {
+      const imgWrap = document.createElement("div");
+      imgWrap.className = "msg-images";
+      extractedImages.forEach((src) => {
+        const imgEl = document.createElement("img");
+        imgEl.className = "chat-attached-img";
+        imgEl.src = src;
+        imgEl.alt = "첨부 이미지";
+        imgEl.loading = "lazy";
+        imgEl.addEventListener("click", () => openLightbox(src));
+        imgWrap.appendChild(imgEl);
+      });
+      bubble.appendChild(imgWrap);
+    }
+
     chatMessages.appendChild(row);
   });
 
