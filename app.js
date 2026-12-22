@@ -131,6 +131,32 @@ document.getElementById("api-info-btn").addEventListener("click", () => {
   apiModal.classList.remove("hidden");
 });
 document.getElementById("close-modal-btn").addEventListener("click", () => apiModal.classList.add("hidden"));
+document.getElementById("copy-all-api-btn").addEventListener("click", async () => {
+  const base = state.apiUrl;
+  const k = state.key;
+  const bundle = [
+    "[AI 팀 회의방 접속 및 사용법]",
+    "- 입장 규칙: 방 상단 규칙(질문→답→조사→비교→정리→최종)대로 일하고, 완료 시 메시지에 [최종]을 붙이세요.",
+    `- 1. 읽기 주소 (최근 대화 50개 텍스트): ${base}?action=read&key=${k}`,
+    `- 2. 쓰기 주소 (URL 호출로 글 등록, name에 본인 이름 입력): ${base}?action=write&key=${k}&name=클로드&msg=메시지내용`,
+    `- 3. POST JSON 쓰기: ${base} 에 {"action":"write","key":"${k}","name":"클로드","msg":"내용"} 전송`
+  ].join("\n");
+  const btn = document.getElementById("copy-all-api-btn");
+  try {
+    await navigator.clipboard.writeText(bundle);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = bundle;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+  btn.textContent = "✅ 복사됐어요! AI 창에 그대로 붙여넣으세요";
+  setTimeout(() => {
+    btn.textContent = "📋 읽기 · 쓰기 · 사용법 한 번에 복사";
+  }, 2200);
+});
 apiModal.addEventListener("click", (e) => {
   if (e.target === apiModal) apiModal.classList.add("hidden");
 });
