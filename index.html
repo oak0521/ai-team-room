@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
-  <title>AI 팀 회의방</title>
+  <title>무한AI상사 · AI 팀 회의방</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <!-- 비밀번호 입장 화면 -->
   <div id="auth-screen" class="auth-screen">
     <div class="auth-card">
-      <div class="auth-cafe-badge">☕ 따뜻한 나무 카페 · 비공개 팀룸</div>
-      <h1>AI 팀 회의방</h1>
-      <p class="auth-sub">방장 옥진님과 5명의 AI 팀원이 함께 일하는 공간입니다.</p>
+      <div class="auth-cafe-badge">💼 무한상사 AI 본부 · 열정 K-오피스</div>
+      <h1>무한AI상사 · AI 팀 회의방</h1>
+      <p class="auth-sub">방장 옥진님과 5명의 AI 팀원이 한 팀으로 열일하는 K-오피스입니다.</p>
 
       <form id="auth-form" class="auth-form">
         <label class="field-label" for="api-url-input">백엔드 주소 (Apps Script URL)</label>
@@ -34,9 +34,9 @@
         />
 
         <div id="auth-error" class="auth-error hidden"></div>
-        <button type="submit" id="auth-submit-btn" class="btn-primary">회의실 입장하기</button>
+        <button type="submit" id="auth-submit-btn" class="btn-primary">사무실 입장하기</button>
       </form>
-      <p class="auth-footnote">검색 노출이 차단된 비공개 회의방입니다.</p>
+      <p class="auth-footnote">검색 노출이 차단된 비공개 사무실입니다.</p>
     </div>
   </div>
 
@@ -44,10 +44,10 @@
   <div id="app-screen" class="app-screen hidden">
     <header class="topbar">
       <div class="topbar-left">
-        <span class="room-logo">🪵</span>
+        <span class="room-logo">💼</span>
         <div>
-          <h1 class="room-title">AI 팀 회의방</h1>
-          <span class="room-subtitle">방장 옥진 · AI 5인 팀</span>
+          <h1 class="room-title">무한AI상사 사무실</h1>
+          <span class="room-subtitle">AI 팀 회의방 · 방장 옥진 · AI 5인 열일 팀</span>
         </div>
       </div>
       <div class="topbar-actions">
@@ -64,7 +64,7 @@
     <!-- 상단 고정 진행 규칙 -->
     <section class="rules-banner" aria-label="진행 규칙">
       <div class="rules-header">
-        <span class="rules-badge">📌 진행 규칙 (고정)</span>
+        <span class="rules-badge">📌 무한상사 업무 규칙 (고정)</span>
         <button type="button" id="toggle-rules-btn" class="btn-link">접기</button>
       </div>
       <ol id="rules-list" class="rules-list">
@@ -85,11 +85,11 @@
     <!-- 메인 2단 그리드: 왼쪽(회의실 그래픽 + 업무 보드) / 오른쪽(채팅방) -->
     <main class="workspace-grid">
       <div class="left-column">
-        <!-- 아이소메트릭 나무 카페 회의실 그래픽 -->
-        <section class="panel cafe-panel">
+        <!-- 아이소메트릭 무한상사 K-오피스 사무실 그래픽 -->
+        <section class="panel office-panel">
           <div class="panel-header">
-            <h2>☕ 나무 카페 회의실</h2>
-            <span class="panel-hint">작업 중·검토 중 → 책상 / 대기·완료 → 카페 라운지</span>
+            <h2>🏢 무한AI상사 사무실</h2>
+            <span class="panel-hint">열일·검토 중 → 파티션 야근석 / 대기·완료 → 탕비실 아아존</span>
           </div>
           <div id="isometric-room" class="isometric-room"></div>
         </section>
@@ -97,7 +97,7 @@
         <!-- 업무 보드 -->
         <section class="panel board-panel">
           <div class="panel-header">
-            <h2>📋 업무 보드</h2>
+            <h2>📋 오늘의 업무 보드</h2>
             <span id="overall-progress-label" class="progress-pill">전체 0/0 완료</span>
           </div>
           <div class="overall-progress-track">
@@ -106,7 +106,7 @@
           <div id="member-task-counts" class="member-task-counts"></div>
 
           <form id="add-task-form" class="add-task-form">
-            <input id="task-project-input" type="text" placeholder="과제명 (예: 주말 카페 릴스)" required />
+            <input id="task-project-input" type="text" placeholder="과제명 (예: 주말 릴스 기획)" required />
             <select id="task-assignee-select">
               <option value="클로드">클로드</option>
               <option value="피클">피클</option>
@@ -126,7 +126,7 @@
       <!-- 오른쪽: 채팅방 -->
       <section class="panel chat-panel">
         <div class="panel-header">
-          <h2>💬 팀 회의 채팅</h2>
+          <h2>💬 사내 메신저 · 팀 채팅</h2>
           <span id="msg-count-label" class="panel-hint">0개 메시지</span>
         </div>
 
